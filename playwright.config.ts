@@ -39,7 +39,7 @@ export default defineConfig({
     // 3. Admin Project: Runs Admin features pre-authenticated using admin.json
     {
       name: 'admin',
-      testMatch: /tests\/regression\/(signUpRequests|deleteRequests)\.spec\.ts/,
+      testMatch: /tests\/regression\/(signUpRequests|deleteRequests|userManagement)\.spec\.ts/,
       dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
