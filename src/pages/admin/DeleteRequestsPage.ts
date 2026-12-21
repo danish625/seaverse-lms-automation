@@ -16,11 +16,6 @@ export class DeleteRequestsPage extends BaseRequestPage {
   readonly rejectModalCancelButton: Locator;
   readonly rejectModalConfirmButton: Locator;
 
-  // Clear All Modal Locators
-  readonly clearAllModalTitle: Locator;
-  readonly clearAllModalCancelButton: Locator;
-  readonly clearAllModalConfirmButton: Locator;
-
   constructor(page: Page) {
     super(page, 'Delete Requests'); // Inherits shared tabs, search, counters, and table
 
@@ -37,11 +32,6 @@ export class DeleteRequestsPage extends BaseRequestPage {
     this.rejectModalTitle = page.getByRole('heading', { name: 'Reject User', exact: true });
     this.rejectModalCancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
     this.rejectModalConfirmButton = page.getByRole('button', { name: 'Reject User', exact: true });
-
-    // Clear All Confirmation Modal Controls
-    this.clearAllModalTitle = page.getByRole('heading', { name: 'Remove All Rejected Requests', exact: true });
-    this.clearAllModalCancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
-    this.clearAllModalConfirmButton = page.getByRole('button', { name: 'Remove All', exact: true });
   }
 
   // --- Approve Modal Actions ---
@@ -76,17 +66,17 @@ export class DeleteRequestsPage extends BaseRequestPage {
     await this.rejectModalConfirmButton.click({ force: true });
   }
 
-  // --- Clear All Rejected Modal Actions ---
-  async openClearAllModal() {
+  // --- Clear All Approved Action ---
+  async clickClearAll() {
     await this.clearAllButton.click();
-    await this.clearAllModalTitle.waitFor({ state: 'visible' });
   }
 
-  async clickClearAllModalCancel() {
-    await this.clearAllModalCancelButton.click();
+  // --- Dynamic Column Cell Getters (Reuses getCellByHeader from BaseRequestPage) ---
+  async getReasonCell(row: Locator): Promise<Locator> {
+    return await this.getCellByHeader(row, /Reason/i);
   }
 
-  async clickClearAllModalConfirm() {
-    await this.clearAllModalConfirmButton.click();
+  async getDesignationCell(row: Locator): Promise<Locator> {
+    return await this.getCellByHeader(row, /Designation/i);
   }
 }

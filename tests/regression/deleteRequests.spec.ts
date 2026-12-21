@@ -174,6 +174,36 @@ test.describe('Admin - Delete Requests Suite', () => {
     await expect(deleteRequestsPage.clearAllButton).toBeVisible();
   });
 
+  test('TC_DR_014: Verify Clear All button on Approved History clears list, vanishes, and resets count @regression', async ({ userManagementPage, deleteRequestsPage }) => {
+    await userManagementPage.navigateToDeleteRequests();
+    await deleteRequestsPage.clickHistoryTab();
+    await deleteRequestsPage.clickApprovedSubTab();
+
+    // Guard: Check if records and Clear All button are present
+    const hasApprovedRecords = await deleteRequestsPage.hasPendingRequests(3000);
+    const isClearAllVisible = await deleteRequestsPage.clearAllButton.isVisible();
+    if (!hasApprovedRecords || !isClearAllVisible) {
+      test.skip(true, 'No approved records available to test Clear All button');
+    }
+
+    // 1. Click Clear All button (direct action, no modal)
+    await deleteRequestsPage.clickClearAll();
+
+    // 2. Verify Clear All button vanishes
+    await expect(deleteRequestsPage.clearAllButton).not.toBeVisible();
+
+    // 3. Verify table rows are cleared
+    const rowCount = await deleteRequestsPage.getPendingRequestsCount();
+    expect(rowCount).toBe(0);
+
+    // 4. Verify Total count badge resets to 0
+    const totalCount = await deleteRequestsPage.getHistoryTotalCount();
+    expect(totalCount).toBe(0);
+
+    // 5. Verify empty state message is displayed
+    await expect(deleteRequestsPage.page.getByText(/No records found|No Data Found/i)).toBeVisible();
+  });
+
   test('TC_DR_012: Verify History Total count extraction @regression', async ({ userManagementPage, deleteRequestsPage }) => {
     await userManagementPage.navigateToDeleteRequests();
     await deleteRequestsPage.clickHistoryTab();
@@ -270,6 +300,30 @@ test.describe('Admin - Delete Requests Suite', () => {
     const firstRow = deleteRequestsPage.tableRows.first();
     const nameCell = await deleteRequestsPage.getNameCell(firstRow);
     await expect(nameCell).toContainText(/[A-Za-z]+/);
+  });
+
+  test('TC_VH_006: Verify Reason for Deletion column displays non-empty text @regression', async ({ userManagementPage, deleteRequestsPage }) => {
+    await userManagementPage.navigateToDeleteRequests();
+
+    const hasRecords = await deleteRequestsPage.hasPendingRequests(5000);
+    if (!hasRecords) test.skip(true, 'No pending delete requests available to validate Reason column');
+
+    const firstRow = deleteRequestsPage.tableRows.first();
+    const reasonCell = await deleteRequestsPage.getReasonCell(firstRow);
+    await expect(reasonCell).toBeVisible();
+    await expect(reasonCell).toContainText(/\w+/);
+  });
+
+  test('TC_VH_007: Verify Designation column displays requester designation @regression', async ({ userManagementPage, deleteRequestsPage }) => {
+    await userManagementPage.navigateToDeleteRequests();
+
+    const hasRecords = await deleteRequestsPage.hasPendingRequests(5000);
+    if (!hasRecords) test.skip(true, 'No pending delete requests available to validate Designation column');
+
+    const firstRow = deleteRequestsPage.tableRows.first();
+    const designationCell = await deleteRequestsPage.getDesignationCell(firstRow);
+    await expect(designationCell).toBeVisible();
+    await expect(designationCell).toContainText(/\w+/);
   });
 
   // --- 6. Action Execution Tests (Run Last to Preserve Test Data) ---
